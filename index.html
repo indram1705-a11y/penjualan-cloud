@@ -24,15 +24,14 @@
             const pass = document.getElementById('password').value;
 
             if (user === 'admin' && pass === 'IndraStore@2026') {
-                localStorage.setItem('peranUser', 'Admin Keuangan & Penjualan');
-                window.location.href = 'dashboard.html';
+                window.location.href = 'dashboard.html?role=admin';
             } else if (user === 'pemilik' && pass === 'OwnerIndra#2026') {
-                localStorage.setItem('peranUser', 'Pemilik Toko');
-                window.location.href = 'dashboard.html';
+                window.location.href = 'dashboard.html?role=pemilik';
             } else {
                 alert('Username atau Password salah!');
             }
         }
+
     </script>
 
 

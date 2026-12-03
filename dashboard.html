@@ -395,10 +395,11 @@
         }
 
         window.onload = () => {
-            const peran = localStorage.getItem('peranUser');
+            const urlParams = new URLSearchParams(window.location.search);
+            const role = urlParams.get('role');
             const infoUser = document.getElementById('info-user');
 
-            if (peran === 'Pemilik / Direktur Operasional') {
+            if (role === 'pemilik') {
                 if (infoUser) infoUser.innerHTML = 'User: <strong>Pemilik</strong> (Pemilik)';
                 document.querySelector("button[onclick*='tab-produk']").style.display = 'none';
                 document.querySelector("button[onclick*='tab-pelanggan']").style.display = 'none';
@@ -411,6 +412,7 @@
             muatPelanggan();
             muatLaporan();
         };
+
 
 
     </script>
