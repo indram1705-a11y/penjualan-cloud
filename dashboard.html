@@ -6,12 +6,45 @@
     <title>Dashboard - Aplikasi Penjualan Cloud</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="https://unpkg.com"></script>
+
+    <style>
+        .print-only { display: none; }
+
+        @media print {
+            header, .navbar, .no-print, .screen-only { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; color: black; font-family: Arial, sans-serif; }
+            .container { box-shadow: none; margin: 0; max-width: 100%; padding: 0; }
+            
+            .kop-surat { text-align: center; border-bottom: 3px double black; padding-bottom: 10px; margin-bottom: 15px; }
+            .kop-surat h1 { font-size: 18px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+            .kop-surat p { font-size: 11px; margin: 2px 0; color: #222; }
+            
+            .judul-laporan { text-align: center; margin-bottom: 15px; }
+            .judul-laporan h2 { border: none; font-size: 14px; text-decoration: underline; margin-bottom: 2px; padding: 0; }
+            .judul-laporan p { font-size: 11px; }
+
+            table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+            th, td { border: 1px solid black !important; padding: 7px 8px; font-size: 11px; color: black; }
+            th { background-color: #e9ecef !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: bold; }
+            
+            .ttd-area { display: flex !important; justify-content: space-between; margin-top: 40px; font-size: 12px; page-break-inside: avoid; }
+            .ttd-box { text-align: center; width: 220px; }
+            .ttd-space { height: 65px; }
+        }
+    </style>
+
 </head>
+
 <body>
     <header>
         <h1>IndraStore - Penjualan Online Cloud</h1>
-        <button class="btn-logout" onclick="logout()">Logout</button>
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <span id="info-user" style="font-size: 14px; color: #ecf0f1;">User: -</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
     </header>
+
 
         <nav class="navbar">
         <button class="active" onclick="bukaTab('tab-dashboard', this)">Dashboard</button>
@@ -90,16 +123,55 @@
             </form>
         </section>
 
-        <section id="tab-laporan" class="tab-content" style="display:none;">
-            <h2>Laporan Penjualan</h2>
-            <div class="summary-banner">
-                <strong>Total Keseluruhan Pendapatan: <span id="total-omzet">Rp 0</span></strong>
+                <section id="tab-laporan" class="tab-content" style="display:none;">
+            <!-- KOP SURAT (Hanya Muncul Saat Dicetak PDF) -->
+            <div class="print-only kop-surat">
+                <h1>INDRASTORE RETAIL & DIGITAL MART KUPANG</h1>
+                <p>Pusat Perbelanjaan Kebutuhan Pokok, Retail Modern, & Distribusi Produk</p>
+                <p>Jl. El Tari II No. 45, Kelapa Lima, Kota Kupang, Nusa Tenggara Timur (NTT) 85228</p>
+                <p>Telp: (0380) 824519 | Email: info@indrastore.co.id | Website: https://vercel.app</p>
             </div>
+
+            <div class="print-only judul-laporan">
+                <h2>LAPORAN REKAPITULASI TRANSAKSI PENJUALAN</h2>
+                <p>Nomor Dokumen: 012/LAP-SLS/INDRASTORE/XII/2026</p>
+            </div>
+
+            <h2 class="screen-only">Laporan Penjualan - IndraStore Cloud</h2>
+            <div class="summary-banner" style="display: flex; justify-content: space-between; align-items: center;">
+                <strong>Total Keseluruhan Pendapatan: <span id="total-omzet">Rp 0</span></strong>
+                <button type="button" class="no-print" onclick="window.print()" style="background: #27ae60; color: white; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-weight: bold;">Cetak Laporan PDF</button>
+            </div>
+
             <table>
-                <thead><tr><th>Tanggal</th><th>Pelanggan</th><th>Produk</th><th>Jumlah</th><th>Total Harga</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th style="width: 40px; text-align: center;">No</th>
+                        <th>Tanggal</th>
+                        <th>Nama Pelanggan</th>
+                        <th>Produk Terjual</th>
+                        <th style="text-align: center;">Jumlah</th>
+                        <th>Total Harga</th>
+                    </tr>
+                </thead>
                 <tbody id="tabel-laporan"></tbody>
             </table>
+
+            <!-- TANDA TANGAN PENGESAHAN (Hanya Muncul Saat Dicetak PDF) -->
+            <div class="print-only ttd-area">
+                <div class="ttd-box">
+                    <p>Menyetujui,<br>Pemilik Toko </p>
+                    <div class="ttd-space"></div>
+                    <p><strong><u>Indra Yunar Maa</u></strong><br>ID. IND-001</p>
+                </div>
+                <div class="ttd-box">
+                    <p>Kupang, 3 Desember 2026<br>Admin Keuangan & Penjualan</p>
+                    <div class="ttd-space"></div>
+                    <p><strong><u>Vesthy Manno Raga</u></strong><br>ID. IND-002</p>
+                </div>
+            </div>
         </section>
+
     </main>
         <script>
         const URL_DB = 'https://dcttlnthkrmgpfnzqnmq.supabase.co/rest/v1/';
@@ -263,16 +335,40 @@
             tbody.innerHTML = '';
             let omzet = 0;
 
-            data.forEach(t => {
+            data.forEach((t, index) => {
                 omzet += Number(t.total_harga);
-                tbody.innerHTML += `<tr><td>${t.tanggal}</td><td>${t.nama_pelanggan}</td><td>${t.nama_produk}</td><td>${t.jumlah}</td><td>Rp ${Number(t.total_harga).toLocaleString('id-ID')}</td></tr>`;
+                tbody.innerHTML += `<tr>
+                    <td style="text-align: center;">${index + 1}</td>
+                    <td>${t.tanggal}</td>
+                    <td>${t.nama_pelanggan}</td>
+                    <td>${t.nama_produk}</td>
+                    <td style="text-align: center;">${t.jumlah}</td>
+                    <td>Rp ${Number(t.total_harga).toLocaleString('id-ID')}</td>
+                </tr>`;
             });
             document.getElementById('total-omzet').innerText = 'Rp ' + omzet.toLocaleString('id-ID');
             document.getElementById('total-omzet-dash').innerText = 'Rp ' + omzet.toLocaleString('id-ID');
             document.getElementById('total-trx-dash').innerText = data.length;
         }
 
-        window.onload = () => { muatProduk(); muatPelanggan(); muatLaporan(); };
+        window.onload = () => {
+            const peran = localStorage.getItem('peranUser') || 'Admin Keuangan & Penjualan';
+            const infoUser = document.getElementById('info-user');
+
+            if (peran === 'Pemilik / Direktur Operasional') {
+                infoUser.innerHTML = 'User: <strong>Pemilik</strong> (Indra)';
+                document.querySelector("button[onclick*='tab-produk']").style.display = 'none';
+                document.querySelector("button[onclick*='tab-pelanggan']").style.display = 'none';
+                document.querySelector("button[onclick*='tab-transaksi']").style.display = 'none';
+            } else {
+                infoUser.innerHTML = 'User: <strong>Admin</strong> (Admin)';
+            }
+
+            muatProduk();
+            muatPelanggan();
+            muatLaporan();
+        };
+
     </script>
 
 </body>

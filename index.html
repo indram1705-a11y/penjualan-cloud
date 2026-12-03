@@ -23,12 +23,17 @@
             const user = document.getElementById('username').value;
             const pass = document.getElementById('password').value;
 
-            if (user === 'admin' && pass === 'admin123') {
+            if (user === 'admin' && pass === '12345') {
+                localStorage.setItem('peranUser', 'Admin Keuangan & Penjualan');
+                window.location.href = 'dashboard.html';
+            } else if (user === 'indra' && pass === '12345') {
+                localStorage.setItem('peranUser', 'Pemilik Toko');
                 window.location.href = 'dashboard.html';
             } else {
-                alert('Username atau Password salah! (Gunakan: admin / admin123)');
+                alert('Username atau Password salah!');
             }
         }
     </script>
+
 </body>
 </html>
