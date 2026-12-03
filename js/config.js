@@ -1,5 +1,5 @@
 // 1. Konfigurasi Koneksi Supabase
-const SUPABASE_URL = 'https://dcttlnthkrmgpfnzqnmq.supabase.co';
+const SUPABASE_URL = 'https://supabase.co';
 const SUPABASE_KEY = 'sb_publishable_sLBTJOico3Oxf-H63ig63Q_UR-TPahz';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -164,7 +164,6 @@ async function simpanTransaksi(e) {
         return alert('Stok tidak mencukupi! Sisa stok: ' + stokSekarang);
     }
 
-    // 1. Simpan ke tabel transaksi
     const { error } = await db.from('transaksi').insert([{
         nama_pelanggan,
         nama_produk,
@@ -174,14 +173,12 @@ async function simpanTransaksi(e) {
 
     if (error) return alert('Gagal menyimpan transaksi!');
 
-    // 2. Kurangi stok di tabel produk
     const sisaStok = stokSekarang - jumlah;
     await db.from('produk').update({ stok: sisaStok }).eq('id', idProduk);
 
     document.getElementById('form-transaksi').reset();
     alert('Transaksi berhasil! Stok produk otomatis berkurang.');
     
-    // Muat ulang semua data
     muatProduk();
     muatLaporan();
 }
