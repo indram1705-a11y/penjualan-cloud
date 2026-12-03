@@ -10,9 +10,9 @@
     <div class="login-box">
         <h2>IndraStore Cloud</h2>
         <p>Silakan login untuk mengelola penjualan</p>
-        <form onsubmit="prosesLogin(event)">
-            <input type="text" id="username" placeholder="Username (admin)" required>
-            <input type="password" id="password" placeholder="Password (admin123)" required>
+                <form onsubmit="prosesLogin(event)" autocomplete="off">
+            <input type="text" id="username" placeholder="Username (admin / pemilik)" autocomplete="off" required>
+            <input type="password" id="password" placeholder="Password" autocomplete="new-password" required>
             <button type="submit">Masuk ke Dashboard</button>
         </form>
     </div>
@@ -23,10 +23,10 @@
             const user = document.getElementById('username').value;
             const pass = document.getElementById('password').value;
 
-            if (user === 'admin' && pass === '12345') {
+            if (user === 'admin' && pass === 'IndraStore@2026') {
                 localStorage.setItem('peranUser', 'Admin Keuangan & Penjualan');
                 window.location.href = 'dashboard.html';
-            } else if (user === 'indra' && pass === '12345') {
+            } else if (user === 'pemilik' && pass === 'OwnerIndra#2026') {
                 localStorage.setItem('peranUser', 'Pemilik Toko');
                 window.location.href = 'dashboard.html';
             } else {
@@ -34,6 +34,7 @@
             }
         }
     </script>
+
 
 </body>
 </html>
