@@ -1,5 +1,5 @@
 // 1. Konfigurasi Koneksi Supabase
-const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_URL = 'https://dcttlnthkrmgpfnzqnmq.supabase.co/rest/v1/';
 const SUPABASE_KEY = 'sb_publishable_sLBTJOico3Oxf-H63ig63Q_UR-TPahz';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 

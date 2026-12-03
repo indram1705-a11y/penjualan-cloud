@@ -15,7 +15,11 @@ header h1 { font-size: 18px; }
 .btn-logout { background: #e74c3c; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; }
 .navbar { background: #34495e; padding: 10px 25px; display: flex; gap: 10px; flex-wrap: wrap; }
 .navbar button { background: #ecf0f1; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; color: #2c3e50; }
-.navbar button:hover { background: #27ae60; color: white; }
+.navbar button:hover,
+.navbar button.active {
+    background: #27ae60;
+    color: white;
+}
 
 /* Konten & Cards */
 .container { max-width: 1000px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }

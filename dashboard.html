@@ -9,17 +9,18 @@
 </head>
 <body>
     <header>
-        <h1>SmartMart - Penjualan Online Cloud</h1>
+        <h1>IndraStore - Penjualan Online Cloud</h1>
         <button class="btn-logout" onclick="logout()">Logout</button>
     </header>
 
-    <nav class="navbar">
-        <button onclick="bukaTab('tab-dashboard')">Dashboard</button>
-        <button onclick="bukaTab('tab-produk')">Data Produk</button>
-        <button onclick="bukaTab('tab-pelanggan')">Data Pelanggan</button>
-        <button onclick="bukaTab('tab-transaksi')">Transaksi Penjualan</button>
-        <button onclick="bukaTab('tab-laporan')">Laporan Penjualan</button>
+        <nav class="navbar">
+        <button class="active" onclick="bukaTab('tab-dashboard', this)">Dashboard</button>
+        <button onclick="bukaTab('tab-produk', this)">Data Produk</button>
+        <button onclick="bukaTab('tab-pelanggan', this)">Data Pelanggan</button>
+        <button onclick="bukaTab('tab-transaksi', this)">Transaksi Penjualan</button>
+        <button onclick="bukaTab('tab-laporan', this)">Laporan Penjualan</button>
     </nav>
+
 
     <main class="container">
         <section id="tab-dashboard" class="tab-content">
@@ -34,14 +35,20 @@
 
         <section id="tab-produk" class="tab-content" style="display:none;">
             <h2>Kelola Data Produk</h2>
-            <form id="form-produk" class="form-inline" onsubmit="simpanProduk(event)">
+            <form id="form-produk" onsubmit="simpanProduk(event)" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 130px; gap: 10px; margin-bottom: 12px;">
                 <input type="hidden" id="produk-id">
-                <input type="text" id="produk-nama" placeholder="Nama Produk" required>
-                <input type="text" id="produk-kategori" placeholder="Kategori (mis: Sembako)" required>
-                <input type="number" id="produk-harga" placeholder="Harga (Rp)" required>
-                <input type="number" id="produk-stok" placeholder="Stok" required>
-                <button type="submit">Simpan Produk</button>
+                <input type="text" id="produk-nama" placeholder="Nama Produk" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <input type="text" id="produk-kategori" placeholder="Kategori (mis: Sembako)" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <input type="number" id="produk-harga" placeholder="Harga (Rp)" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <input type="number" id="produk-stok" placeholder="Stok" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <button type="submit" style="padding: 8px; background: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer;">Simpan Produk</button>
             </form>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 130px; gap: 10px; margin-bottom: 20px;">
+                <input type="text" id="cari-produk" placeholder="Ketik nama produk atau kategori..." onkeyup="cariProduk()" style="grid-column: 3 / 5; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                <button type="button" onclick="cariProduk()" style="grid-column: 5; padding: 8px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer;">Cari Produk</button>
+            </div>
+
             <table>
                 <thead><tr><th>Nama Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
                 <tbody id="tabel-produk"></tbody>
@@ -50,12 +57,18 @@
 
         <section id="tab-pelanggan" class="tab-content" style="display:none;">
             <h2>Kelola Data Pelanggan</h2>
-            <form id="form-pelanggan" class="form-inline" onsubmit="simpanPelanggan(event)">
-                <input type="text" id="pelanggan-nama" placeholder="Nama Pelanggan" required>
-                <input type="text" id="pelanggan-hp" placeholder="No. HP" required>
-                <input type="text" id="pelanggan-alamat" placeholder="Alamat" required>
-                <button type="submit">Tambah Pelanggan</button>
+            <form id="form-pelanggan" onsubmit="simpanPelanggan(event)" style="display: grid; grid-template-columns: 1fr 1fr 1fr 145px; gap: 10px; margin-bottom: 12px;">
+                <input type="text" id="pelanggan-nama" placeholder="Nama Pelanggan" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <input type="text" id="pelanggan-hp" placeholder="No. HP" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <input type="text" id="pelanggan-alamat" placeholder="Alamat" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                <button type="submit" style="padding: 8px; background: #27ae60; color: white; border: none; border-radius: 4px; cursor: pointer;">Tambah Pelanggan</button>
             </form>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 145px; gap: 10px; margin-bottom: 20px;">
+                <input type="text" id="cari-pelanggan" placeholder="Ketik nama, no. HP, atau alamat..." onkeyup="cariPelanggan()" style="grid-column: 2 / 4; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                <button type="button" onclick="cariPelanggan()" style="grid-column: 4; padding: 8px; background: #2980b9; color: white; border: none; border-radius: 4px; cursor: pointer;">Cari Pelanggan</button>
+            </div>
+
             <table>
                 <thead><tr><th>Nama Pelanggan</th><th>No. HP</th><th>Alamat</th><th>Aksi</th></tr></thead>
                 <tbody id="tabel-pelanggan"></tbody>
@@ -88,42 +101,43 @@
             </table>
         </section>
     </main>
-    <script>
-        const SUPABASE_URL = 'https://dcttlnthkrmgpfnzqnmq.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_sLBTJOico3Oxf-H63ig63Q_UR-TPahz';
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        <script>
+        const URL_DB = 'https://dcttlnthkrmgpfnzqnmq.supabase.co/rest/v1/';
+        const API_KEY = 'sb_publishable_sLBTJOico3Oxf-H63ig63Q_UR-TPahz';
+        const HEADERS = {
+            'apikey': API_KEY,
+            'Authorization': 'Bearer ' + API_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+        };
 
-        function bukaTab(namaTab) {
+        function bukaTab(id, tombol) {
             document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-            document.getElementById(namaTab).style.display = 'block';
+            document.getElementById(id).style.display = 'block';
+
+            document.querySelectorAll('.navbar button').forEach(btn => btn.classList.remove('active'));
+            if (tombol) tombol.classList.add('active');
         }
 
         function logout() { window.location.href = 'index.html'; }
 
         async function muatProduk() {
-            const { data, error } = await db.from('produk').select('*').order('id', { ascending: false });
-            if (error) { alert('Error Produk: ' + error.message); return; }
-            
+            const res = await fetch(`${URL_DB}/produk?select=*&order=id.desc`, { headers: HEADERS });
+            const data = await res.json();
             const tbody = document.getElementById('tabel-produk');
-            const selectProduk = document.getElementById('trx-produk');
+            const sel = document.getElementById('trx-produk');
             tbody.innerHTML = '';
-            selectProduk.innerHTML = '<option value="">-- Pilih Produk --</option>';
+            sel.innerHTML = '<option value="">-- Pilih Produk --</option>';
 
-            data.forEach(item => {
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${item.nama_produk}</td>
-                        <td>${item.kategori || '-'}</td>
-                        <td>Rp ${Number(item.harga).toLocaleString('id-ID')}</td>
-                        <td>${item.stok}</td>
-                        <td>
-                            <button class="btn-edit" onclick="editProduk(${item.id}, '${item.nama_produk}', '${item.kategori}', ${item.harga}, ${item.stok})">Edit</button>
-                            <button class="btn-hapus" onclick="hapusProduk(${item.id})">Hapus</button>
-                        </td>
-                    </tr>`;
-                if (item.stok > 0) {
-                    selectProduk.innerHTML += `<option value="${item.id}" data-harga="${item.harga}" data-nama="${item.nama_produk}" data-stok="${item.stok}">${item.nama_produk} (Stok: ${item.stok})</option>`;
-                }
+            data.forEach(p => {
+                tbody.innerHTML += `<tr>
+                    <td>${p.nama_produk}</td><td>${p.kategori || '-'}</td>
+                    <td>Rp ${Number(p.harga).toLocaleString('id-ID')}</td><td>${p.stok}</td>
+                    <td>
+                        <button class="btn-edit" onclick="editProduk(${p.id},'${p.nama_produk}','${p.kategori}',${p.harga},${p.stok})">Edit</button>
+                        <button class="btn-hapus" onclick="hapusData('produk',${p.id})">Hapus</button>
+                    </td></tr>`;
+                if (p.stok > 0) sel.innerHTML += `<option value="${p.id}" data-harga="${p.harga}" data-nama="${p.nama_produk}" data-stok="${p.stok}">${p.nama_produk} (Stok: ${p.stok})</option>`;
             });
             document.getElementById('total-produk-dash').innerText = data.length;
         }
@@ -131,141 +145,135 @@
         async function simpanProduk(e) {
             e.preventDefault();
             const id = document.getElementById('produk-id').value;
-            const nama_produk = document.getElementById('produk-nama').value;
-            const kategori = document.getElementById('produk-kategori').value;
-            const harga = document.getElementById('produk-harga').value;
-            const stok = document.getElementById('produk-stok').value;
-
-            const res = id 
-                ? await db.from('produk').update({ nama_produk, kategori, harga, stok }).eq('id', id)
-                : await db.from('produk').insert([{ nama_produk, kategori, harga, stok }]);
-
-            if (res.error) return alert('Gagal simpan: ' + res.error.message);
+            const body = JSON.stringify({
+                nama_produk: document.getElementById('produk-nama').value,
+                kategori: document.getElementById('produk-kategori').value,
+                harga: Number(document.getElementById('produk-harga').value),
+                stok: Number(document.getElementById('produk-stok').value)
+            });
+            const url = id ? `${URL_DB}/produk?id=eq.${id}` : `${URL_DB}/produk`;
+            await fetch(url, { method: id ? 'PATCH' : 'POST', headers: HEADERS, body });
             document.getElementById('form-produk').reset();
             document.getElementById('produk-id').value = '';
             muatProduk();
-            alert('Data produk berhasil disimpan!');
+            alert('Produk berhasil disimpan!');
         }
 
-        function editProduk(id, nama, kategori, harga, stok) {
+        function editProduk(id, nama, kat, harga, stok) {
             document.getElementById('produk-id').value = id;
             document.getElementById('produk-nama').value = nama;
-            document.getElementById('produk-kategori').value = kategori;
+            document.getElementById('produk-kategori').value = kat;
             document.getElementById('produk-harga').value = harga;
             document.getElementById('produk-stok').value = stok;
         }
 
-        async function hapusProduk(id) {
-            if (confirm('Yakin ingin menghapus produk ini?')) {
-                await db.from('produk').delete().eq('id', id);
-                muatProduk();
-            }
+        function cariProduk() {
+            const kataKunci = document.getElementById('cari-produk').value.toLowerCase();
+            const barisTabel = document.querySelectorAll('#tabel-produk tr');
+
+            barisTabel.forEach(baris => {
+                const teksBaris = baris.innerText.toLowerCase();
+                baris.style.display = teksBaris.includes(kataKunci) ? '' : 'none';
+            });
+        }
+
+        function cariPelanggan() {
+            const kataKunci = document.getElementById('cari-pelanggan').value.toLowerCase();
+            const barisTabel = document.querySelectorAll('#tabel-pelanggan tr');
+
+            barisTabel.forEach(baris => {
+                const teksBaris = baris.innerText.toLowerCase();
+                baris.style.display = teksBaris.includes(kataKunci) ? '' : 'none';
+            });
         }
 
         async function muatPelanggan() {
-            const { data, error } = await db.from('pelanggan').select('*').order('id', { ascending: false });
-            if (error) { alert('Error Pelanggan: ' + error.message); return; }
-
+            const res = await fetch(`${URL_DB}/pelanggan?select=*&order=id.desc`, { headers: HEADERS });
+            const data = await res.json();
             const tbody = document.getElementById('tabel-pelanggan');
-            const selectPelanggan = document.getElementById('trx-pelanggan');
+            const sel = document.getElementById('trx-pelanggan');
             tbody.innerHTML = '';
-            selectPelanggan.innerHTML = '<option value="">-- Pilih Pelanggan --</option>';
+            sel.innerHTML = '<option value="">-- Pilih Pelanggan --</option>';
 
-            data.forEach(item => {
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${item.nama_pelanggan}</td>
-                        <td>${item.no_hp || '-'}</td>
-                        <td>${item.alamat || '-'}</td>
-                        <td><button class="btn-hapus" onclick="hapusPelanggan(${item.id})">Hapus</button></td>
-                    </tr>`;
-                selectPelanggan.innerHTML += `<option value="${item.nama_pelanggan}">${item.nama_pelanggan}</option>`;
+            data.forEach(p => {
+                tbody.innerHTML += `<tr>
+                    <td>${p.nama_pelanggan}</td><td>${p.no_hp || '-'}</td><td>${p.alamat || '-'}</td>
+                    <td><button class="btn-hapus" onclick="hapusData('pelanggan',${p.id})">Hapus</button></td></tr>`;
+                sel.innerHTML += `<option value="${p.nama_pelanggan}">${p.nama_pelanggan}</option>`;
             });
             document.getElementById('total-pelanggan-dash').innerText = data.length;
         }
 
         async function simpanPelanggan(e) {
             e.preventDefault();
-            const nama_pelanggan = document.getElementById('pelanggan-nama').value;
-            const no_hp = document.getElementById('pelanggan-hp').value;
-            const alamat = document.getElementById('pelanggan-alamat').value;
-
-            const res = await db.from('pelanggan').insert([{ nama_pelanggan, no_hp, alamat }]);
-            if (res.error) return alert('Gagal simpan: ' + res.error.message);
+            const body = JSON.stringify({
+                nama_pelanggan: document.getElementById('pelanggan-nama').value,
+                no_hp: document.getElementById('pelanggan-hp').value,
+                alamat: document.getElementById('pelanggan-alamat').value
+            });
+            await fetch(`${URL_DB}/pelanggan`, { method: 'POST', headers: HEADERS, body });
             document.getElementById('form-pelanggan').reset();
             muatPelanggan();
-            alert('Data pelanggan berhasil ditambahkan!');
+            alert('Pelanggan berhasil disimpan!');
         }
 
-        async function hapusPelanggan(id) {
-            if (confirm('Hapus data pelanggan ini?')) {
-                await db.from('pelanggan').delete().eq('id', id);
-                muatPelanggan();
-            }
+        async function hapusData(tabel, id) {
+            if (!confirm('Yakin hapus data ini?')) return;
+            await fetch(`${URL_DB}/${tabel}?id=eq.${id}`, { method: 'DELETE', headers: HEADERS });
+            tabel === 'produk' ? muatProduk() : muatPelanggan();
         }
 
         function hitungTotal() {
-            const select = document.getElementById('trx-produk');
-            const selectedOption = select.options[select.selectedIndex];
-            const harga = selectedOption ? Number(selectedOption.getAttribute('data-harga')) : 0;
-            const jumlah = Number(document.getElementById('trx-jumlah').value) || 0;
-            document.getElementById('trx-total').value = harga * jumlah;
+            const opt = document.getElementById('trx-produk').selectedOptions[0];
+            const harga = opt ? Number(opt.dataset.harga) : 0;
+            const jml = Number(document.getElementById('trx-jumlah').value) || 0;
+            document.getElementById('trx-total').value = harga * jml;
         }
 
         async function simpanTransaksi(e) {
             e.preventDefault();
-            const nama_pelanggan = document.getElementById('trx-pelanggan').value;
-            const select = document.getElementById('trx-produk');
-            const selectedOption = select.options[select.selectedIndex];
-            
-            const idProduk = selectedOption.value;
-            const nama_produk = selectedOption.getAttribute('data-nama');
-            const stokSekarang = Number(selectedOption.getAttribute('data-stok'));
-            const jumlah = Number(document.getElementById('trx-jumlah').value);
-            const total_harga = Number(document.getElementById('trx-total').value);
+            const opt = document.getElementById('trx-produk').selectedOptions[0];
+            const jml = Number(document.getElementById('trx-jumlah').value);
+            const stok = Number(opt.dataset.stok);
+            if (jml > stok) return alert('Stok kurang! Sisa: ' + stok);
 
-            if (jumlah > stokSekarang) return alert('Stok tidak mencukupi! Sisa stok: ' + stokSekarang);
-
-            const { error } = await db.from('transaksi').insert([{ nama_pelanggan, nama_produk, jumlah, total_harga }]);
-            if (error) return alert('Gagal transaksi: ' + error.message);
-
-            await db.from('produk').update({ stok: stokSekarang - jumlah }).eq('id', idProduk);
+            await fetch(`${URL_DB}/transaksi`, {
+                method: 'POST', headers: HEADERS,
+                body: JSON.stringify({
+                    nama_pelanggan: document.getElementById('trx-pelanggan').value,
+                    nama_produk: opt.dataset.nama,
+                    jumlah: jml,
+                    total_harga: Number(document.getElementById('trx-total').value)
+                })
+            });
+            await fetch(`${URL_DB}/produk?id=eq.${opt.value}`, {
+                method: 'PATCH', headers: HEADERS,
+                body: JSON.stringify({ stok: stok - jml })
+            });
             document.getElementById('form-transaksi').reset();
-            alert('Transaksi berhasil! Stok produk otomatis berkurang.');
+            alert('Transaksi berhasil!');
             muatProduk();
             muatLaporan();
         }
 
         async function muatLaporan() {
-            const { data, error } = await db.from('transaksi').select('*').order('id', { ascending: false });
-            if (error) return;
-
+            const res = await fetch(`${URL_DB}/transaksi?select=*&order=id.desc`, { headers: HEADERS });
+            const data = await res.json();
             const tbody = document.getElementById('tabel-laporan');
             tbody.innerHTML = '';
-            let totalPendapatan = 0;
+            let omzet = 0;
 
-            data.forEach(item => {
-                totalPendapatan += Number(item.total_harga);
-                tbody.innerHTML += `
-                    <tr>
-                        <td>${item.tanggal}</td>
-                        <td>${item.nama_pelanggan}</td>
-                        <td>${item.nama_produk}</td>
-                        <td>${item.jumlah}</td>
-                        <td>Rp ${Number(item.total_harga).toLocaleString('id-ID')}</td>
-                    </tr>`;
+            data.forEach(t => {
+                omzet += Number(t.total_harga);
+                tbody.innerHTML += `<tr><td>${t.tanggal}</td><td>${t.nama_pelanggan}</td><td>${t.nama_produk}</td><td>${t.jumlah}</td><td>Rp ${Number(t.total_harga).toLocaleString('id-ID')}</td></tr>`;
             });
-
-            document.getElementById('total-omzet').innerText = 'Rp ' + totalPendapatan.toLocaleString('id-ID');
-            document.getElementById('total-omzet-dash').innerText = 'Rp ' + totalPendapatan.toLocaleString('id-ID');
+            document.getElementById('total-omzet').innerText = 'Rp ' + omzet.toLocaleString('id-ID');
+            document.getElementById('total-omzet-dash').innerText = 'Rp ' + omzet.toLocaleString('id-ID');
             document.getElementById('total-trx-dash').innerText = data.length;
         }
 
-        window.onload = function() {
-            muatProduk();
-            muatPelanggan();
-            muatLaporan();
-        };
+        window.onload = () => { muatProduk(); muatPelanggan(); muatLaporan(); };
     </script>
+
 </body>
 </html>
