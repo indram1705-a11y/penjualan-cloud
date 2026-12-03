@@ -393,7 +393,7 @@
             const peran = localStorage.getItem('peranUser') || 'Admin Keuangan & Penjualan';
             const infoUser = document.getElementById('info-user');
 
-            if (peran === 'Pemilik / Direktur Operasional') {
+            if (peran === 'Pemilik TOko') {
                 infoUser.innerHTML = 'User: <strong>Pemilik</strong> (Indra)';
                 document.querySelector("button[onclick*='tab-produk']").style.display = 'none';
                 document.querySelector("button[onclick*='tab-pelanggan']").style.display = 'none';
