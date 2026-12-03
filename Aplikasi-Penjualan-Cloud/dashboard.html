@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Aplikasi Penjualan Cloud</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Library Supabase JS -->
+    <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+    <header>
+        <h1>SmartMart - Penjualan Online Cloud</h1>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </header>
+
+    <nav class="navbar">
+        <button onclick="bukaTab('tab-dashboard')">Dashboard</button>
+        <button onclick="bukaTab('tab-produk')">Data Produk</button>
+        <button onclick="bukaTab('tab-pelanggan')">Data Pelanggan</button>
+        <button onclick="bukaTab('tab-transaksi')">Transaksi Penjualan</button>
+        <button onclick="bukaTab('tab-laporan')">Laporan Penjualan</button>
+    </nav>
+
+    <main class="container">
+        <!-- TAB 1: DASHBOARD RINGKASAN -->
+        <section id="tab-dashboard" class="tab-content">
+            <h2>Ringkasan Toko</h2>
+            <div class="cards">
+                <div class="card">
+                    <h3>Total Produk</h3>
+                    <p id="total-produk-dash">0</p>
+                </div>
+                <div class="card">
+                    <h3>Total Pelanggan</h3>
+                    <p id="total-pelanggan-dash">0</p>
+                </div>
+                <div class="card">
+                    <h3>Total Transaksi</h3>
+                    <p id="total-trx-dash">0</p>
+                </div>
+                <div class="card">
+                    <h3>Total Pendapatan</h3>
+                    <p id="total-omzet-dash">Rp 0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: KELOLA PRODUK -->
+        <section id="tab-produk" class="tab-content" style="display:none;">
+            <h2>Kelola Data Produk</h2>
+            <form id="form-produk" class="form-inline" onsubmit="simpanProduk(event)">
+                <input type="hidden" id="produk-id">
+                <input type="text" id="produk-nama" placeholder="Nama Produk" required>
+                <input type="text" id="produk-kategori" placeholder="Kategori (mis: Sembako)" required>
+                <input type="number" id="produk-harga" placeholder="Harga (Rp)" required>
+                <input type="number" id="produk-stok" placeholder="Stok" required>
+                <button type="submit">Simpan Produk</button>
+            </form>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Produk</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th>Stok</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-produk"></tbody>
+            </table>
+        </section>
+
+        <!-- TAB 3: KELOLA PELANGGAN -->
+        <section id="tab-pelanggan" class="tab-content" style="display:none;">
+            <h2>Kelola Data Pelanggan</h2>
+            <form id="form-pelanggan" class="form-inline" onsubmit="simpanPelanggan(event)">
+                <input type="text" id="pelanggan-nama" placeholder="Nama Pelanggan" required>
+                <input type="text" id="pelanggan-hp" placeholder="No. HP" required>
+                <input type="text" id="pelanggan-alamat" placeholder="Alamat" required>
+                <button type="submit">Tambah Pelanggan</button>
+            </form>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Pelanggan</th>
+                        <th>No. HP</th>
+                        <th>Alamat</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-pelanggan"></tbody>
+            </table>
+        </section>
+
+        <!-- TAB 4: TRANSAKSI PENJUALAN -->
+        <section id="tab-transaksi" class="tab-content" style="display:none;">
+            <h2>Input Transaksi Baru</h2>
+            <form id="form-transaksi" class="form-box" onsubmit="simpanTransaksi(event)">
+                <label>Pilih Pelanggan:</label>
+                <select id="trx-pelanggan" required></select>
+
+                <label>Pilih Produk:</label>
+                <select id="trx-produk" onchange="hitungTotal()" required></select>
+
+                <label>Jumlah Beli:</label>
+                <input type="number" id="trx-jumlah" min="1" value="1" oninput="hitungTotal()" required>
+
+                <label>Total Harga (Rp):</label>
+                <input type="number" id="trx-total" readonly required>
+
+                <button type="submit">Proses Transaksi</button>
+            </form>
+        </section>
+
+        <!-- TAB 5: LAPORAN PENJUALAN -->
+        <section id="tab-laporan" class="tab-content" style="display:none;">
+            <h2>Laporan Penjualan</h2>
+            <div class="summary-banner">
+                <strong>Total Keseluruhan Pendapatan: <span id="total-omzet">Rp 0</span></strong>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Pelanggan</th>
+                        <th>Produk</th>
+                        <th>Jumlah</th>
+                        <th>Total Harga</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-laporan"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+</body>
+</html>
