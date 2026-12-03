@@ -389,23 +389,29 @@
         }
 
 
+        function logout() {
+            localStorage.removeItem('peranUser');
+            window.location.href = 'index.html';
+        }
+
         window.onload = () => {
-            const peran = localStorage.getItem('peranUser') || 'Admin Keuangan & Penjualan';
+            const peran = localStorage.getItem('peranUser');
             const infoUser = document.getElementById('info-user');
 
-            if (peran === 'Pemilik TOko') {
-                infoUser.innerHTML = 'User: <strong>Pemilik</strong> (Indra)';
+            if (peran === 'Pemilik / Direktur Operasional') {
+                if (infoUser) infoUser.innerHTML = 'User: <strong>Pemilik</strong> (Pemilik)';
                 document.querySelector("button[onclick*='tab-produk']").style.display = 'none';
                 document.querySelector("button[onclick*='tab-pelanggan']").style.display = 'none';
                 document.querySelector("button[onclick*='tab-transaksi']").style.display = 'none';
             } else {
-                infoUser.innerHTML = 'User: <strong>Admin</strong> (Admin)';
+                if (infoUser) infoUser.innerHTML = 'User: <strong>Admin</strong> (Admin)';
             }
 
             muatProduk();
             muatPelanggan();
             muatLaporan();
         };
+
 
     </script>
 
