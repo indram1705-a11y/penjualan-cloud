@@ -117,6 +117,8 @@
                 <div style="background: #f8f9fa; padding: 20px; border-radius: 6px; border: 1px solid #e0e0e0;">
                     <h3 style="margin-bottom: 15px; font-size: 16px; color: #2c3e50;">Form Kasir</h3>
                     <form id="form-transaksi" class="form-box" style="max-width: 100%;" onsubmit="simpanTransaksi(event)">
+                        <label>Tanggal Transaksi:</label>
+                        <input type="date" id="trx-tanggal" required>
                         <label>Pilih Pelanggan:</label>
                         <select id="trx-pelanggan" required></select>
                         <label>Pilih Produk:</label>
