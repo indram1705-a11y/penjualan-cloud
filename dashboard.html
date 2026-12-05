@@ -137,6 +137,7 @@
                     <table>
                         <thead>
                             <tr>
+                                <th>Tanggal</th>
                                 <th>Pelanggan</th>
                                 <th>Produk</th>
                                 <th>Qty</th>
@@ -340,6 +341,7 @@
             await fetch(`${URL_DB}/transaksi`, {
                 method: 'POST', headers: HEADERS,
                 body: JSON.stringify({
+                    tanggal: document.getElementById('trx-tanggal').value,
                     nama_pelanggan: document.getElementById('trx-pelanggan').value,
                     nama_produk: opt.dataset.nama,
                     jumlah: jml,
@@ -351,6 +353,7 @@
                 body: JSON.stringify({ stok: stok - jml })
             });
             document.getElementById('form-transaksi').reset();
+            setTanggalHariIni();
             alert('Transaksi berhasil!');
             muatProduk();
             muatLaporan();
@@ -378,6 +381,7 @@
 
                 if (tbodyMini && index < 5) {
                     tbodyMini.innerHTML += `<tr>
+                        <td>${t.tanggal}</td>
                         <td>${t.nama_pelanggan}</td>
                         <td>${t.nama_produk}</td>
                         <td>${t.jumlah}</td>
@@ -396,7 +400,14 @@
             window.location.href = 'index.html';
         }
 
+        // TAMBAHKAN FUNGSI INI DI SINI:
+        function setTanggalHariIni() {
+            const elTgl = document.getElementById('trx-tanggal');
+            if (elTgl) elTgl.valueAsDate = new Date();
+        }
+
         window.onload = () => {
+            setTanggalHariIni();
             const urlParams = new URLSearchParams(window.location.search);
             const role = urlParams.get('role');
             const infoUser = document.getElementById('info-user');
@@ -414,9 +425,6 @@
             muatPelanggan();
             muatLaporan();
         };
-
-
-
     </script>
 
 </body>
