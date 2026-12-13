@@ -3,37 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Aplikasi Penjualan Cloud</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>IndraStore Cloud - Login & Daftar</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: #2c3e50; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .login-box { background: white; padding: 30px; border-radius: 8px; width: 100%; max-width: 380px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); text-align: center; }
+        .login-box h2 { color: #2c3e50; margin-bottom: 15px; }
+        .tabs { display: flex; margin-bottom: 18px; border-bottom: 2px solid #eee; }
+        .tab-btn { flex: 1; padding: 10px; background: none; border: none; font-weight: bold; color: #7f8c8d; cursor: pointer; font-size: 14px; }
+        .tab-btn.active { color: #27ae60; border-bottom: 2px solid #27ae60; }
+        input { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        button[type="submit"] { width: 100%; padding: 11px; background: #27ae60; color: white; border: none; border-radius: 4px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        button[type="submit"]:hover { background: #219150; }
+    </style>
 </head>
-<body class="login-body">
-    <div class="login-box">
-        <h2>IndraStore Cloud</h2>
-        <p>Silakan login untuk mengelola penjualan</p>
-                <form onsubmit="prosesLogin(event)" autocomplete="off">
-            <input type="text" id="username" placeholder="Username (admin / pemilik)" autocomplete="off" required>
-            <input type="password" id="password" placeholder="Password" autocomplete="new-password" required>
-            <button type="submit">Masuk ke Dashboard</button>
-        </form>
+<body>
+
+<div class="login-box">
+    <h2>IndraStore Cloud</h2>
+    
+    <!-- Tombol Switch Login / Daftar Pembeli -->
+    <div class="tabs">
+        <button type="button" id="btn-tab-login" class="tab-btn active" onclick="gantiForm('login')">Masuk (Login)</button>
+        <button type="button" id="btn-tab-daftar" class="tab-btn" onclick="gantiForm('daftar')">Daftar Pembeli</button>
     </div>
 
-    <script>
-        function prosesLogin(e) {
-            e.preventDefault();
-            const user = document.getElementById('username').value;
-            const pass = document.getElementById('password').value;
+    <!-- FORM 1: LOGIN -->
+    <form id="form-login" onsubmit="prosesLogin(event)" autocomplete="off">
+        <input type="text" id="username" placeholder="Username" autocomplete="off" required>
+        <input type="password" id="password" placeholder="Password" autocomplete="new-password" required>
+        <button type="submit">Masuk ke Aplikasi</button>
+    </form>
 
-            if (user === 'admin' && pass === 'IndraStore@2026') {
-                window.location.href = 'dashboard.html?role=admin';
-            } else if (user === 'pemilik' && pass === 'OwnerIndra#2026') {
-                window.location.href = 'dashboard.html?role=pemilik';
-            } else {
-                alert('Username atau Password salah!');
-            }
+    <!-- FORM 2: DAFTAR AKUN PEMBELI BARU -->
+    <form id="form-daftar" onsubmit="prosesDaftar(event)" style="display: none;" autocomplete="off">
+        <input type="text" id="reg-nama" placeholder="Nama Lengkap" required>
+        <input type="text" id="reg-hp" placeholder="Nomor HP / WhatsApp" required>
+        <input type="text" id="reg-alamat" placeholder="Alamat Pengiriman" required>
+        <input type="text" id="reg-user" placeholder="Buat Username Baru" autocomplete="off" required>
+        <input type="password" id="reg-pass" placeholder="Buat Password Baru" autocomplete="new-password" required>
+        <button type="submit" style="background: #2980b9;">Buat Akun Pembeli</button>
+    </form>
+</div>
+
+<script>
+    // TEMPELKAN URL_DB & KEY_DB SUPABASE ANDA DI SINI:
+    const URL_DB = 'https://dcttlnthkrmgpfnzqnmq.supabase.co/rest/v1/';
+    const KEY_DB = 'sb_publishable_sLBTJOico3Oxf-H63ig63Q_UR-TPahz';
+    const HEADERS = { 'apikey': KEY_DB, 'Authorization': `Bearer ${KEY_DB}`, 'Content-Type': 'application/json' };
+
+    function gantiForm(mode) {
+        if (mode === 'login') {
+            document.getElementById('form-login').style.display = 'block';
+            document.getElementById('form-daftar').style.display = 'none';
+            document.getElementById('btn-tab-login').classList.add('active');
+            document.getElementById('btn-tab-daftar').classList.remove('active');
+        } else {
+            document.getElementById('form-login').style.display = 'none';
+            document.getElementById('form-daftar').style.display = 'block';
+            document.getElementById('btn-tab-login').classList.remove('active');
+            document.getElementById('btn-tab-daftar').classList.add('active');
+        }
+    }
+
+    async function prosesDaftar(e) {
+        e.preventDefault();
+        const nama = document.getElementById('reg-nama').value.trim();
+        const hp = document.getElementById('reg-hp').value.trim();
+        const alamat = document.getElementById('reg-alamat').value.trim();
+        const user = document.getElementById('reg-user').value.trim();
+        const pass = document.getElementById('reg-pass').value.trim();
+
+        // Cek apakah username sudah dipakai
+        const cek = await fetch(`${URL_DB}/pelanggan?username=eq.${encodeURIComponent(user)}`, { headers: HEADERS });
+        const hasilCek = await cek.json();
+        if (hasilCek.length > 0) return alert('Username sudah digunakan, silakan pilih username lain!');
+
+        // Simpan pembeli baru beserta username & password ke Supabase
+        await fetch(`${URL_DB}/pelanggan`, {
+            method: 'POST', headers: HEADERS,
+            body: JSON.stringify({
+                nama_pelanggan: nama,
+                no_hp: hp,
+                alamat: alamat,
+                username: user,
+                password: pass
+            })
+        });
+
+        alert('Pendaftaran berhasil! Silakan login menggunakan akun baru Anda.');
+        document.getElementById('form-daftar').reset();
+        gantiForm('login');
+        document.getElementById('username').value = user;
+    }
+
+    async function prosesLogin(e) {
+        e.preventDefault();
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value.trim();
+
+        // 1. Cek Akun Admin & Pemilik
+        if (user === 'admin' && pass === 'IndraStore@2026') {
+            window.location.href = 'dashboard.html?role=admin';
+            return;
+        }
+        if (user === 'pemilik' && pass === 'OwnerIndra#2026') {
+            window.location.href = 'dashboard.html?role=pemilik';
+            return;
+        }
+        if (user === 'pembeli' && pass === 'PembeliIndra@2026') {
+            window.location.href = 'toko.html?role=pembeli&nama=Pelanggan%20Umum';
+            return;
         }
 
-    </script>
+        // 2. Cek Akun Pembeli yang Didaftarkan di Database Supabase
+        const res = await fetch(`${URL_DB}/pelanggan?username=eq.${encodeURIComponent(user)}&password=eq.${encodeURIComponent(pass)}`, { headers: HEADERS });
+        const dataPembeli = await res.json();
 
+        if (dataPembeli.length > 0) {
+            const p = dataPembeli[0];
+            const query = new URLSearchParams({
+                role: 'pembeli',
+                nama: p.nama_pelanggan,
+                hp: p.no_hp,
+                alamat: p.alamat
+            }).toString();
+            window.location.href = `toko.html?${query}`;
+        } else {
+            alert('Username atau Password salah!');
+        }
+    }
+</script>
 
 </body>
 </html>

@@ -110,8 +110,9 @@
 
         <!-- TAB 4: TRANSAKSI PENJUALAN (2 KOLOM SEIMBANG) -->
         <section id="tab-transaksi" class="tab-content" style="display:none;">
-            <h2>Input Transaksi Penjualan</h2>
-            <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 25px; align-items: start;">
+            <h2>Manajemen Transaksi & Pesanan Online</h2>
+            <div style="display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start;">
+
                 
                 <!-- Kolom Kiri: Form Input -->
                 <div style="background: #f8f9fa; padding: 20px; border-radius: 6px; border: 1px solid #e0e0e0;">
@@ -141,7 +142,9 @@
                                 <th>Pelanggan</th>
                                 <th>Produk</th>
                                 <th>Qty</th>
-                                <th>Total</th>
+                                <th>Total Harga</th>
+                                <th>Metode Pembayaran</th>
+                                <th>Status Pembayaran</th>
                             </tr>
                         </thead>
                         <tbody id="tabel-trx-terbaru"></tbody>
@@ -175,14 +178,17 @@
             <table>
                 <thead>
                     <tr>
-                        <th style="width: 40px; text-align: center;">No</th>
+                        <th>No</th>
                         <th>Tanggal</th>
                         <th>Nama Pelanggan</th>
                         <th>Produk Terjual</th>
-                        <th style="text-align: center;">Jumlah</th>
+                        <th>Jumlah</th>
+                        <th>Metode Pembayaran</th>
+                        <th>Status Pembayaran</th>
                         <th>Total Harga</th>
                     </tr>
                 </thead>
+
                 <tbody id="tabel-laporan"></tbody>
             </table>
 
@@ -359,6 +365,15 @@
             muatLaporan();
         }
 
+        async function konfirmasiLunas(id) {
+            if (!confirm('Konfirmasi bahwa pembayaran transaksi ini sudah diterima (Lunas)?')) return;
+            await fetch(`${URL_DB}/transaksi?id=eq.${id}`, {
+                method: 'PATCH', headers: HEADERS,
+                body: JSON.stringify({ status_pembayaran: 'Lunas' })
+            });
+            muatLaporan();
+        }
+
         async function muatLaporan() {
             const res = await fetch(`${URL_DB}/transaksi?select=*&order=id.desc`, { headers: HEADERS });
             const data = await res.json();
@@ -370,22 +385,36 @@
 
             data.forEach((t, index) => {
                 omzet += Number(t.total_harga);
+                const metode = t.metode_pembayaran || 'Tunai / Kasir';
+                const status = t.status_pembayaran || 'Lunas';
+                const isLunas = status === 'Lunas';
+                const badgeStatus = isLunas 
+                    ? `<span style="color:#27ae60; font-weight:bold;">Lunas</span>` 
+                    : `<span style="color:#e67e22; font-weight:bold;">${status}</span>`;
+
                 tbody.innerHTML += `<tr>
                     <td style="text-align: center;">${index + 1}</td>
                     <td>${t.tanggal}</td>
                     <td>${t.nama_pelanggan}</td>
                     <td>${t.nama_produk}</td>
                     <td style="text-align: center;">${t.jumlah}</td>
+                    <td>${metode}</td>
+                    <td>${badgeStatus}</td>
                     <td>Rp ${Number(t.total_harga).toLocaleString('id-ID')}</td>
                 </tr>`;
 
-                if (tbodyMini && index < 5) {
+                if (tbodyMini && index < 6) {
+                    const tombolAksi = isLunas 
+                        ? badgeStatus 
+                        : `${badgeStatus}<br><button onclick="konfirmasiLunas(${t.id})" style="margin-top:4px; background:#27ae60; color:white; border:none; padding:3px 7px; border-radius:3px; cursor:pointer; font-size:11px;">Set Lunas</button>`;
                     tbodyMini.innerHTML += `<tr>
                         <td>${t.tanggal}</td>
                         <td>${t.nama_pelanggan}</td>
                         <td>${t.nama_produk}</td>
                         <td>${t.jumlah}</td>
                         <td>Rp ${Number(t.total_harga).toLocaleString('id-ID')}</td>
+                        <td>${metode}</td>
+                        <td>${tombolAksi}</td>
                     </tr>`;
                 }
             });
@@ -393,7 +422,6 @@
             document.getElementById('total-omzet-dash').innerText = 'Rp ' + omzet.toLocaleString('id-ID');
             document.getElementById('total-trx-dash').innerText = data.length;
         }
-
 
         function logout() {
             localStorage.removeItem('peranUser');

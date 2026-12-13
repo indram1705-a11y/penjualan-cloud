@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndraStore Cloud - Katalog Belanja Pembeli</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: #f4f6f9; color: #333; }
+        header { background: #2c3e50; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { font-size: 20px; }
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .btn-logout { background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 4px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .container { max-width: 1200px; margin: 25px auto; padding: 0 20px; display: grid; grid-template-columns: 2fr 1fr; gap: 25px; align-items: start; }
+        .search-bar { width: 100%; padding: 10px 15px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 20px; font-size: 15px; }
+        .produk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 15px; }
+        .card { background: white; border: 1px solid #e0e0e0; border-radius: 6px; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.04); }
+        .badge { display: inline-block; background: #ecf0f1; color: #2c3e50; font-size: 11px; padding: 3px 8px; border-radius: 3px; margin-bottom: 8px; width: fit-content; }
+        .card h3 { font-size: 15px; margin-bottom: 6px; color: #2c3e50; }
+        .harga { font-size: 16px; font-weight: bold; color: #27ae60; margin-bottom: 4px; }
+        .stok { font-size: 12px; color: #7f8c8d; margin-bottom: 12px; }
+        .btn-beli { background: #2980b9; color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; }
+        .btn-beli:disabled { background: #bdc3c7; cursor: not-allowed; }
+        .keranjang-box { background: white; border: 1px solid #e0e0e0; border-radius: 6px; padding: 20px; position: sticky; top: 20px; }
+        .keranjang-box h2 { font-size: 18px; margin-bottom: 15px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; }
+        .item-cart { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+        .btn-hapus { background: #e74c3c; color: white; border: none; padding: 3px 7px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+        .total-box { font-size: 17px; font-weight: bold; margin: 15px 0; text-align: right; color: #2c3e50; }
+        .form-checkout input { width: 100%; padding: 9px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        .btn-checkout { background: #27ae60; color: white; border: none; padding: 11px; width: 100%; border-radius: 4px; font-size: 15px; font-weight: bold; cursor: pointer; }
+        @media (max-width: 768px) { .container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>IndraStore - Katalog Belanja Online Cloud</h1>
+        <div class="header-right">
+            <span style="font-size: 14px; color: #ecf0f1;">User: <strong>Pembeli</strong> (Pembeli)</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- KIRI: KATALOG PRODUK -->
+        <div>
+            <input type="text" id="cari-katalog" class="search-bar" placeholder="Cari produk kebutuhan Anda (mis: Beras, Kopi, Minyak)..." oninput="filterProduk()">
+            <div id="daftar-produk" class="produk-grid">Memuat katalog produk...</div>
+        </div>
+
+        <!-- KANAN: KERANJANG & CHECKOUT PEMBELI -->
+        <div class="keranjang-box">
+            <h2>Keranjang Belanja</h2>
+            <div id="list-keranjang"><p style="color:#888; font-size:14px;">Keranjang masih kosong.</p></div>
+            <div class="total-box" id="total-belanja">Total: Rp 0</div>
+            <form class="form-checkout" onsubmit="prosesCheckout(event)">
+                <input type="text" id="pembeli-nama" placeholder="Nama Lengkap Anda" required>
+                <input type="text" id="pembeli-hp" placeholder="Nomor HP / WhatsApp" required>
+                <input type="text" id="pembeli-alamat" placeholder="Alamat Pengiriman (Kupang)" required>
+                
+                <select id="pembeli-metode" onchange="tampilkanInfoBayar()" required style="width: 100%; padding: 9px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; background: white; font-size: 14px;">
+                    <option value="">-- Pilih Metode Pembayaran --</option>
+                    <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
+                    <option value="Transfer Bank BRI">Transfer Bank BRI</option>
+                    <option value="Transfer Bank NTT">Transfer Bank NTT</option>
+                    <option value="E-Wallet (DANA / OVO / GoPay)">E-Wallet (DANA / OVO / GoPay)</option>
+                </select>
+
+                <div id="info-pembayaran" style="display: none; background: #eef7f2; border: 1px solid #27ae60; color: #2c3e50; padding: 10px; border-radius: 4px; font-size: 13px; margin-bottom: 10px;"></div>
+
+                <button type="button" class="btn-checkout" onclick="prosesCheckout(event)">Checkout Pesanan Sekarang</button>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL PRODUK (GAYA E-COMMERCE) -->
+    <div id="modal-detail" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 999; justify-content: center; align-items: center; padding: 20px;">
+        <div style="background: white; width: 100%; max-width: 960px; border-radius: 10px; padding: 25px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;">
+            <button onclick="tutupDetail()" style="position: absolute; top: 15px; right: 18px; background: #eee; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer;">✕</button>
+            
+            <div id="detail-breadcrumb" style="font-size: 12px; color: #27ae60; margin-bottom: 18px;">Home &gt; Kategori &gt; Produk</div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 25px; align-items: start;">
+                <!-- KOLOM 1: FOTO PRODUK & THUMBNAIL -->
+                <div>
+                    <div style="border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; height: 240px; display: flex; justify-content: center; align-items: center; background: #fff;">
+                        <img id="detail-img" src="" alt="" style="width: 100%; height: 100%; object-fit: contain;">
+                    </div>
+                    <div style="margin-top: 10px; display: flex; gap: 8px;">
+                        <div style="width: 55px; height: 55px; border: 2px solid #27ae60; border-radius: 6px; overflow: hidden; padding: 2px;">
+                            <img id="detail-thumb" src="" alt="" style="width: 100%; height: 100%; object-fit: contain;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOLOM 2: INFO & DETAIL PRODUK -->
+                <div>
+                    <h2 id="detail-nama" style="font-size: 20px; color: #212121; margin-bottom: 6px;">Nama Produk</h2>
+                    <div style="font-size: 13px; color: #757575; margin-bottom: 12px;">Tersedia di IndraStore Kupang • Siap Kirim</div>
+                    <div id="detail-harga" style="font-size: 26px; font-weight: bold; color: #212121; margin-bottom: 16px;">Rp 0</div>
+                    
+                    <div style="border-bottom: 2px solid #27ae60; display: inline-block; padding-bottom: 6px; font-weight: bold; color: #27ae60; font-size: 14px; margin-bottom: 12px;">Detail Produk</div>
+                    <div style="font-size: 13px; line-height: 1.8; color: #555; border-top: 1px solid #eee; padding-top: 10px;">
+                        <div>Kondisi: <strong style="color: #212121;">Baru</strong></div>
+                        <div>Min. Beli: <strong style="color: #212121;">1 Buah</strong></div>
+                        <div>Kategori: <strong id="detail-kategori" style="color: #27ae60;">-</strong></div>
+                        <div>Etalase: <strong style="color: #27ae60;">Semua Etalase</strong></div>
+                        <p id="detail-deskripsi" style="margin-top: 10px; color: #333;">Produk kebutuhan harian berkualitas tinggi dengan jaminan stok real-time dari IndraStore Retail & Digital Mart Kupang.</p>
+                    </div>
+                </div>
+
+                <!-- KOLOM 3: KARTU ATUR JUMLAH & SUBTOTAL -->
+                <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 18px;">
+                    <h4 style="font-size: 15px; margin-bottom: 14px; color: #212121;">Atur jumlah dan catatan</h4>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <div style="display: flex; align-items: center; border: 1px solid #ccc; border-radius: 6px; overflow: hidden;">
+                            <button type="button" onclick="ubahQtyDetail(-1)" style="background: none; border: none; padding: 6px 12px; font-size: 16px; cursor: pointer; color: #27ae60; font-weight: bold;">−</button>
+                            <span id="detail-qty" style="padding: 0 12px; font-weight: bold; font-size: 14px;">1</span>
+                            <button type="button" onclick="ubahQtyDetail(1)" style="background: none; border: none; padding: 6px 12px; font-size: 16px; cursor: pointer; color: #27ae60; font-weight: bold;">+</button>
+                        </div>
+                        <span style="font-size: 13px; color: #555;">Stok Total: <strong id="detail-stok">0</strong></span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+                        <span style="font-size: 14px; color: #757575;">Subtotal</span>
+                        <span id="detail-subtotal" style="font-size: 18px; font-weight: bold; color: #212121;">Rp 0</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <button type="button" onclick="beliLangsungDetail()" style="background: white; color: #27ae60; border: 1.5px solid #27ae60; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer;">Beli Langsung</button>
+                        <button type="button" onclick="tambahDariDetail()" style="background: #27ae60; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer;">+ Keranjang</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Proteksi agar halaman hanya bisa diakses setelah login sebagai pembeli
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('role') !== 'pembeli') {
+            window.location.href = 'index.html';
+        }
+
+        function logout() {
+            window.location.href = 'index.html';
+        }
+
+        // TEMPELKAN URL_DB & KEY_DB DARI dashboard.html ANDA DI SINI:
+        const URL_DB = 'https://dcttlnthkrmgpfnzqnmq.supabase.co/rest/v1';
+        const KEY_DB = 'sb_publishable_sLBTJOico3Oxf-H63ig63Q_UR-TPahz';
+        const HEADERS = { 'apikey': KEY_DB, 'Authorization': `Bearer ${KEY_DB}`, 'Content-Type': 'application/json' };
+
+        let semuaProduk = [];
+        let keranjang = [];
+
+        async function muatKatalog() {
+            const wadah = document.getElementById('daftar-produk');
+            try {
+                const res = await fetch(`${URL_DB}/produk?select=*&order=nama_produk.asc`, { headers: HEADERS });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    wadah.innerHTML = `<p style="color:red;">Gagal memuat (${res.status}): ${errText}</p>`;
+                    return;
+                }
+                const dataMentah = await res.json();
+                const unik = [];
+                const sudahAda = new Set();
+                dataMentah.forEach(item => {
+                    if (!sudahAda.has(item.nama_produk)) {
+                        sudahAda.add(item.nama_produk);
+                        unik.push(item);
+                    }
+                });
+                semuaProduk = unik;
+                tampilkanProduk(semuaProduk);
+            } catch (err) {
+                wadah.innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
+            }
+        }
+
+        function tampilkanProduk(list) {
+            const wadah = document.getElementById('daftar-produk');
+            wadah.innerHTML = '';
+            list.forEach(p => {
+                const habis = p.stok <= 0;
+                const namaFile = encodeURIComponent(p.nama_produk);
+
+                wadah.innerHTML += `
+                    <div class="card">
+                        <div onclick="bukaDetail(${p.id})" style="cursor: pointer;">
+                            <div style="width: 100%; height: 130px; background: #f8f9fa; border-radius: 5px; margin-bottom: 10px; overflow: hidden; display: flex; justify-content: center; align-items: center;">
+                                <img src="img/${namaFile}.jpeg" 
+                                     onerror="if(!this.dataset.t1){this.dataset.t1=1; this.src='img/${namaFile}.jpg';} else if(!this.dataset.t2){this.dataset.t2=1; this.src='img/${namaFile}.png';} else if(!this.dataset.t3){this.dataset.t3=1; this.src='img/${namaFile}.webp';} else {this.style.display='none'; this.nextElementSibling.style.display='flex';}"
+                                     alt="${p.nama_produk}" 
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                                <div style="display: none; flex-direction: column; align-items: center; color: #7f8c8d; font-size: 12px;">
+                                    <span style="font-size: 28px;">🛒</span>
+                                    <span>${p.kategori}</span>
+                                </div>
+                            </div>
+                            <span class="badge">${p.kategori}</span>
+                            <h3>${p.nama_produk}</h3>
+                            <div class="harga">Rp ${Number(p.harga).toLocaleString('id-ID')}</div>
+                            <div class="stok">Stok tersedia: ${p.stok}</div>
+                        </div>
+                        <button class="btn-beli" onclick="bukaDetail(${p.id})" ${habis ? 'disabled' : ''}>
+                            ${habis ? 'Stok Habis' : 'Lihat Detail Produk'}
+                        </button>
+                    </div>`;
+            });
+        }
+
+
+        function filterProduk() {
+            const q = document.getElementById('cari-katalog').value.toLowerCase();
+            const hasil = semuaProduk.filter(p => p.nama_produk.toLowerCase().includes(q) || p.kategori.toLowerCase().includes(q));
+            tampilkanProduk(hasil);
+        }
+
+        function tambahKeranjang(id) {
+            const prod = semuaProduk.find(p => p.id === id);
+            const ada = keranjang.find(k => k.id === id);
+            if (ada) {
+                if (ada.qty + 1 > prod.stok) return alert('Jumlah melebihi stok tersedia!');
+                ada.qty++;
+            } else {
+                keranjang.push({ id: prod.id, nama: prod.nama_produk, harga: Number(prod.harga), stok: prod.stok, qty: 1 });
+            }
+            renderKeranjang();
+        }
+
+        function hapusItem(index) {
+            keranjang.splice(index, 1);
+            renderKeranjang();
+        }
+
+        function renderKeranjang() {
+            const wadah = document.getElementById('list-keranjang');
+            if (keranjang.length === 0) {
+                wadah.innerHTML = '<p style="color:#888; font-size:14px;">Keranjang masih kosong.</p>';
+                document.getElementById('total-belanja').innerText = 'Total: Rp 0';
+                return;
+            }
+            wadah.innerHTML = '';
+            let total = 0;
+            keranjang.forEach((item, idx) => {
+                const sub = item.harga * item.qty;
+                total += sub;
+                wadah.innerHTML += `
+                    <div class="item-cart">
+                        <div><strong>${item.nama}</strong><br><small>${item.qty} x Rp ${item.harga.toLocaleString('id-ID')}</small></div>
+                        <div>Rp ${sub.toLocaleString('id-ID')} <button class="btn-hapus" onclick="hapusItem(${idx})">x</button></div>
+                    </div>`;
+            });
+            document.getElementById('total-belanja').innerText = 'Total: Rp ' + total.toLocaleString('id-ID');
+        }
+
+        async function prosesCheckout(e) {
+            e.preventDefault();
+            if (keranjang.length === 0) return alert('Silakan pilih minimal 1 produk terlebih dahulu!');
+
+            const nama = document.getElementById('pembeli-nama').value;
+            const hp = document.getElementById('pembeli-hp').value;
+            const alamat = document.getElementById('pembeli-alamat').value;
+            const metode = document.getElementById('pembeli-metode').value;
+            const tgl = new Date().toISOString().split('T')[0];
+            const statusBayar = 'Menunggu Konfirmasi';
+
+            if (!nama || !hp || !alamat) return alert('Harap lengkapi Nama, No. HP, dan Alamat pengiriman!');
+            if (!metode) return alert('Silakan pilih Metode Pembayaran terlebih dahulu!');
+
+            for (const item of keranjang) {
+                const res = await fetch(`${URL_DB}/transaksi`, {
+                    method: 'POST', headers: HEADERS,
+                    body: JSON.stringify({
+                        tanggal: tgl,
+                        nama_pelanggan: nama,
+                        nama_produk: item.nama,
+                        jumlah: item.qty,
+                        total_harga: item.harga * item.qty,
+                        metode_pembayaran: metode,
+                        status_pembayaran: statusBayar
+                    })
+                });
+                if (!res.ok) return alert('Error Supabase: ' + await res.text());
+
+                await fetch(`${URL_DB}/produk?id=eq.${item.id}`, {
+                    method: 'PATCH', headers: HEADERS,
+                    body: JSON.stringify({ stok: item.stok - item.qty })
+                });
+            }
+
+            alert(`Checkout berhasil (${metode})! Menunggu konfirmasi Admin.`);
+            keranjang = [];
+            renderKeranjang();
+            document.getElementById('pembeli-metode').value = '';
+            document.getElementById('info-pembayaran').style.display = 'none';
+            muatKatalog();
+        }
+
+        window.onload = () => {
+            // Otomatis tampilkan nama pembeli di pojok kanan atas & isi form checkout
+            const namaUser = params.get('nama');
+            const hpUser = params.get('hp');
+            const alamatUser = params.get('alamat');
+
+            if (namaUser) {
+                document.querySelector('.header-right span').innerHTML = `User: <strong>${namaUser}</strong> (Pembeli)`;
+                document.getElementById('pembeli-nama').value = namaUser;
+            }
+            if (hpUser) document.getElementById('pembeli-hp').value = hpUser;
+            if (alamatUser) document.getElementById('pembeli-alamat').value = alamatUser;
+
+            muatKatalog();
+        };
+
+        function tampilkanInfoBayar() {
+        const metode = document.getElementById('pembeli-metode').value;
+        const box = document.getElementById('info-pembayaran');
+        if (!metode) {
+            box.style.display = 'none';
+            return;
+        }
+        box.style.display = 'block';
+        if (metode === 'COD (Bayar di Tempat)') {
+            box.innerHTML = '<strong>Info COD:</strong> Siapkan uang tunai pas saat kurir IndraStore tiba di alamat Anda.';
+        } else if (metode === 'Transfer Bank BRI') {
+            box.innerHTML = '<strong>Rekening BRI:</strong> 0039-01-002345-53-1 a.n. <strong>Indra Yunar Maa</strong>';
+        } else if (metode === 'Transfer Bank NTT') {
+            box.innerHTML = '<strong>Rekening Bank NTT:</strong> 001-02-00-123456-7 a.n. <strong>Indra Yunar Maa</strong>';
+        } else {
+            box.innerHTML = '<strong>Nomor DANA / OVO / GoPay:</strong> 0812-3456-7890 a.n. <strong>IndraStore Kupang</strong>';
+        }
+    }
+
+            let produkAktif = null;
+        let qtyAktif = 1;
+
+        function bukaDetail(id) {
+            produkAktif = semuaProduk.find(p => p.id === id);
+            if (!produkAktif) return;
+            qtyAktif = 1;
+
+            const namaFile = encodeURIComponent(produkAktif.nama_produk);
+            const imgEl = document.getElementById('detail-img');
+            const thumbEl = document.getElementById('detail-thumb');
+            
+            const setSrc = (el) => {
+                if (!el) return;
+                el.dataset.t1 = ''; el.dataset.t2 = '';
+                el.src = `img/${namaFile}.jpeg`;
+                el.onerror = function() {
+                    if (!this.dataset.t1) { this.dataset.t1 = 1; this.src = `img/${namaFile}.jpg`; }
+                    else if (!this.dataset.t2) { this.dataset.t2 = 1; this.src = `img/${namaFile}.png`; }
+                };
+            };
+            setSrc(imgEl);
+            setSrc(thumbEl);
+
+            document.getElementById('detail-breadcrumb').innerText = `Home > ${produkAktif.kategori} > ${produkAktif.nama_produk}`;
+            document.getElementById('detail-nama').innerText = produkAktif.nama_produk;
+            document.getElementById('detail-harga').innerText = 'Rp ' + Number(produkAktif.harga).toLocaleString('id-ID');
+            document.getElementById('detail-kategori').innerText = produkAktif.kategori;
+            document.getElementById('detail-stok').innerText = produkAktif.stok;
+            document.getElementById('detail-deskripsi').innerText = `Deskripsi ${produkAktif.nama_produk.toUpperCase()} - Stok terjamin dan siap dikirim dari IndraStore Retail & Digital Mart Kupang.`;
+            
+            updateSubtotalDetail();
+            document.getElementById('modal-detail').style.display = 'flex';
+        }
+
+        function tutupDetail() {
+            document.getElementById('modal-detail').style.display = 'none';
+        }
+
+        function ubahQtyDetail(delta) {
+            if (!produkAktif) return;
+            const baru = qtyAktif + delta;
+            if (baru < 1) return;
+            if (baru > produkAktif.stok) return alert('Jumlah melebihi stok tersedia!');
+            qtyAktif = baru;
+            updateSubtotalDetail();
+        }
+
+        function updateSubtotalDetail() {
+            document.getElementById('detail-qty').innerText = qtyAktif;
+            const sub = Number(produkAktif.harga) * qtyAktif;
+            document.getElementById('detail-subtotal').innerText = 'Rp ' + sub.toLocaleString('id-ID');
+        }
+
+        function tambahDariDetail() {
+            if (!produkAktif || produkAktif.stok <= 0) return alert('Stok habis!');
+            const ada = keranjang.find(k => k.id === produkAktif.id);
+            if (ada) {
+                if (ada.qty + qtyAktif > produkAktif.stok) return alert('Total di keranjang melebihi stok!');
+                ada.qty += qtyAktif;
+            } else {
+                keranjang.push({ id: produkAktif.id, nama: produkAktif.nama_produk, harga: Number(produkAktif.harga), stok: produkAktif.stok, qty: qtyAktif });
+            }
+            renderKeranjang();
+            tutupDetail();
+        }
+
+        function beliLangsungDetail() {
+            tambahDariDetail();
+            document.getElementById('pembeli-metode').focus();
+        }
+
+    </script>
+</body>
+</html>
